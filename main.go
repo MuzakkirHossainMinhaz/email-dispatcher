@@ -1,56 +1,32 @@
 package main
 
 import (
-	"bytes"
 	"fmt"
-	"html/template"
 	"sync"
 )
 
-type Recipient struct {
-	FirstName string
-	LastName  string
-	Email     string
-}
-
 func main() {
-	fmt.Println("Welcome to the Email Dispatcher")
+	fmt.Println("=== Email Dispatcher ===")
 
 	recipientChannel := make(chan Recipient)
 
+	// Producer: reads the CSV file and feeds recipients into the channel.
 	go func() {
-		recipients, err := readRecipients("emails.csv", recipientChannel)
+		queued, err := readRecipients(CSVFile, recipientChannel)
 		if err != nil {
-			fmt.Println("Error reading recipients:", err)
+			fmt.Printf("Producer error: %v\n", err)
 			return
 		}
-
-		fmt.Println("Recipients:", recipients)
+		fmt.Printf("Producer finished: %d recipients queued\n", queued)
 	}()
 
+	// Consumers: worker goroutines that send emails.
 	var wg sync.WaitGroup
-
-	workerCount := 3
-	for i := 1; i <= workerCount; i++ {
+	for i := 1; i <= WorkerCount; i++ {
 		wg.Add(1)
 		go emailWorker(i, recipientChannel, &wg)
 	}
 
 	wg.Wait()
-}
-
-func executeTemplate(recipient Recipient) (string, error) {
-
-	template, err := template.ParseFiles("email.tmpl")
-	if err != nil {
-		return "", err
-	}
-
-	var tmpl bytes.Buffer
-	err = template.Execute(&tmpl, recipient)
-	if err != nil {
-		return "", err
-	}
-
-	return tmpl.String(), nil
+	fmt.Println("=== All emails processed ===")
 }
