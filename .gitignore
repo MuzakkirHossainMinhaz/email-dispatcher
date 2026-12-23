@@ -1,0 +1,38 @@
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+dist/
+
+# Test binary
+*.test
+*.out
+
+# Go workspace
+/go.work
+/go.work.sum
+
+# Environment variables
+.env
+.env.*
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Build output
+build/
+
+# Go coverage
+coverage.out
+coverage.html
+
+# Dependency directories (if vendored)
+/vendor/
